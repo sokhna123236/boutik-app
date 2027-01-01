@@ -40,14 +40,14 @@ interface BoutiqueContextType {
     total: number;
     montantPaye: number;
     modePaiement: 'especes' | 'wave' | 'orange_money' | 'dette';
-  }) => Promise<Vente>;
+  }) => Promise<Vente | null>;
   annulerVente: (venteId: string) => Promise<void>;
   enregistrerPaiementDette: (clientId: string, montant: number, modePaiement: 'especes' | 'wave' | 'orange_money') => Promise<number>;
   ajouterProduit: (nouveau: Omit<Produit, 'id'>) => Promise<void>;
   modifierProduit: (produitId: string, updates: Partial<Omit<Produit, 'id'>>) => Promise<void>;
   supprimerProduit: (produitId: string) => Promise<void>;
   mettreAJourStock: (produitId: string, quantiteDelta: number) => Promise<void>;
-  ajouterClient: (nom: string, telephone: string, soldeDetteInitial?: number) => Promise<Client>;
+  ajouterClient: (nom: string, telephone: string, soldeDetteInitial?: number) => Promise<Client | null>;
   supprimerClient: (clientId: string) => Promise<void>;
   ajouterDepense: (libelle: string, montant: number, categorie: CategorieDepense) => Promise<void>;
   supprimerDepense: (depenseId: string) => Promise<void>;
@@ -115,6 +115,9 @@ export function BoutiqueProvider({ children }: { children: React.ReactNode }) {
   })();
 
   const essaiExpire = aujourdHuiMs > 0 && !abonnementActif && joursEssaiRestants <= 0;
+
+  // Bloque toutes les écritures en mode lecture seule (après expiration de l'essai)
+  const ecritureBloquee = essaiExpire;
 
   const pinActif = Boolean(boutique.code_pin && boutique.code_pin.length >= 4);
   const estModePatron = !pinActif || patronDeverrouille;
@@ -273,7 +276,8 @@ export function BoutiqueProvider({ children }: { children: React.ReactNode }) {
     total: number;
     montantPaye: number;
     modePaiement: 'especes' | 'wave' | 'orange_money' | 'dette';
-  }): Promise<Vente> => {
+  }): Promise<Vente | null> => {
+    if (ecritureBloquee) return null;
     const total = Math.max(0, venteData.total);
     const montantPayeEffectif = Math.min(total, Math.max(0, venteData.montantPaye));
     const resteAPayer = Math.max(0, total - montantPayeEffectif);
@@ -345,6 +349,7 @@ export function BoutiqueProvider({ children }: { children: React.ReactNode }) {
 
   // 1b. Annuler une vente (remet le stock + ajuste la dette du client)
   const annulerVente = async (venteId: string) => {
+    if (ecritureBloquee) return;
     const vente = ventes.find(v => v.id === venteId);
     if (!vente) return;
 
@@ -395,6 +400,7 @@ export function BoutiqueProvider({ children }: { children: React.ReactNode }) {
     montant: number,
     modePaiement: 'especes' | 'wave' | 'orange_money'
   ): Promise<number> => {
+    if (ecritureBloquee) return 0;
     const client = clients.find(c => c.id === clientId);
     const montantValide = Math.max(0, montant);
     const montantEffectif = client ? Math.min(montantValide, client.solde_dette) : montantValide;
@@ -426,6 +432,7 @@ export function BoutiqueProvider({ children }: { children: React.ReactNode }) {
 
   // 3. Ajouter un produit
   const ajouterProduit = async (nouveau: Omit<Produit, 'id'>) => {
+    if (ecritureBloquee) return;
     const produit: Produit = {
       ...nouveau,
       id: genererId('prod'),
@@ -437,6 +444,7 @@ export function BoutiqueProvider({ children }: { children: React.ReactNode }) {
 
   // 3b. Modifier un produit
   const modifierProduit = async (produitId: string, updates: Partial<Omit<Produit, 'id'>>) => {
+    if (ecritureBloquee) return;
     setProduits(prev =>
       prev.map(p => (p.id === produitId ? { ...p, ...updates } : p))
     );
@@ -447,6 +455,7 @@ export function BoutiqueProvider({ children }: { children: React.ReactNode }) {
 
   // 3c. Supprimer un produit
   const supprimerProduit = async (produitId: string) => {
+    if (ecritureBloquee) return;
     setProduits(prev => prev.filter(p => p.id !== produitId));
     void syncSupabase(uid =>
       supabase!.from('produits').delete().eq('id', produitId).eq('boutique_id', uid)
@@ -455,6 +464,7 @@ export function BoutiqueProvider({ children }: { children: React.ReactNode }) {
 
   // 4. Mettre à jour le stock (réapprovisionnement ou ajustement)
   const mettreAJourStock = async (produitId: string, quantiteDelta: number) => {
+    if (ecritureBloquee) return;
     let newStock = 0;
     setProduits(prev =>
       prev.map(p => {
@@ -471,7 +481,8 @@ export function BoutiqueProvider({ children }: { children: React.ReactNode }) {
   };
 
   // 5. Ajouter un client rapidement (avec dette initiale optionnelle)
-  const ajouterClient = async (nom: string, telephone: string, soldeDetteInitial: number = 0): Promise<Client> => {
+  const ajouterClient = async (nom: string, telephone: string, soldeDetteInitial: number = 0): Promise<Client | null> => {
+    if (ecritureBloquee) return null;
     const nouveauClient: Client = {
       id: genererId('c'),
       nom,
@@ -486,6 +497,7 @@ export function BoutiqueProvider({ children }: { children: React.ReactNode }) {
 
   // 5b. Supprimer un client
   const supprimerClient = async (clientId: string) => {
+    if (ecritureBloquee) return;
     setClients(prev => prev.filter(c => c.id !== clientId));
     void syncSupabase(uid =>
       supabase!.from('clients').delete().eq('id', clientId).eq('boutique_id', uid)
@@ -494,6 +506,7 @@ export function BoutiqueProvider({ children }: { children: React.ReactNode }) {
 
   // 6. Dépenses quotidiennes
   const ajouterDepense = async (libelle: string, montant: number, categorie: CategorieDepense) => {
+    if (ecritureBloquee) return;
     const montantValide = Math.max(0, montant);
     if (!libelle.trim() || montantValide <= 0) return;
     const nouvelleDepense: Depense = {
@@ -508,6 +521,7 @@ export function BoutiqueProvider({ children }: { children: React.ReactNode }) {
   };
 
   const supprimerDepense = async (depenseId: string) => {
+    if (ecritureBloquee) return;
     setDepenses(prev => prev.filter(d => d.id !== depenseId));
     void syncSupabase(uid =>
       supabase!.from('depenses').delete().eq('id', depenseId).eq('boutique_id', uid)
@@ -528,7 +542,8 @@ export function BoutiqueProvider({ children }: { children: React.ReactNode }) {
 
   // Réinitialiser les données aux valeurs de démo
   const reinitialiserDonnees = () => {
-    setBoutique(BOUTIQUE_DEMO);
+    if (ecritureBloquee) return;
+    setBoutique(prev => ({ ...BOUTIQUE_DEMO, created_at: prev.created_at, abonnement_actif_jusqu_a: prev.abonnement_actif_jusqu_a }));
     setProduits(PRODUITS_INITIAUX);
     setClients(CLIENTS_INITIAUX);
     setVentes(VENTES_INITIALES);
@@ -548,6 +563,7 @@ export function BoutiqueProvider({ children }: { children: React.ReactNode }) {
 
   // Vider pour démarrer une vraie boutique vierge
   const viderDonneesBoutique = () => {
+    if (ecritureBloquee) return;
     setProduits([]);
     setClients([]);
     setVentes([]);

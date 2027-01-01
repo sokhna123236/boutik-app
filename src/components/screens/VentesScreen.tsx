@@ -33,7 +33,7 @@ const LABELS_MODE: Record<string, string> = {
 };
 
 export function VentesScreen() {
-  const { boutique, produits, clients, ajouterVente, ajouterClient } = useBoutique();
+  const { boutique, produits, clients, ajouterVente, ajouterClient, essaiExpire } = useBoutique();
 
   // État du panier
   const [panier, setPanier] = useState<{ [produitId: string]: number }>({});
@@ -202,7 +202,7 @@ export function VentesScreen() {
     const clientObj = clients.find(c => c.id === clientIdSelectionne);
     const modeEffectif = reste === totalPanier ? 'dette' : modePaiement;
 
-    await ajouterVente({
+    const venteCree = await ajouterVente({
       clientId: clientIdSelectionne || null,
       nomClient: clientObj ? clientObj.nom : undefined,
       lignes: lignesPanier,
@@ -210,6 +210,7 @@ export function VentesScreen() {
       montantPaye: montantPayeEffectif,
       modePaiement: modeEffectif,
     });
+    if (!venteCree) return;
 
     const urlRecu = genererLienRecuVenteWhatsApp({
       telephoneClient: clientObj?.telephone,
@@ -238,7 +239,9 @@ export function VentesScreen() {
     if (!nouveauNomClient.trim()) return;
 
     const cree = await ajouterClient(nouveauNomClient.trim(), nouveauTelClient.trim());
-    setClientIdSelectionne(cree.id);
+    if (cree) {
+      setClientIdSelectionne(cree.id);
+    }
     setNouveauNomClient('');
     setNouveauTelClient('');
     setModalNouveauClient(false);
@@ -426,9 +429,14 @@ export function VentesScreen() {
               </button>
               <button
                 onClick={ouvrirEncaissement}
-                className="bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-white font-bold text-sm px-4 py-2.5 rounded-xl flex items-center gap-1.5 shadow-md"
+                disabled={essaiExpire}
+                className={`font-bold text-sm px-4 py-2.5 rounded-xl flex items-center gap-1.5 shadow-md ${
+                  essaiExpire
+                    ? 'bg-gray-500 text-gray-200 cursor-not-allowed'
+                    : 'bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-white'
+                }`}
               >
-                <span>Encaisser</span>
+                <span>{essaiExpire ? 'Lecture seule' : 'Encaisser'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -660,15 +668,15 @@ export function VentesScreen() {
 
             <button
               onClick={validerLaVente}
-              disabled={resteAPayer > 0 && !clientIdSelectionne}
+              disabled={essaiExpire || (resteAPayer > 0 && !clientIdSelectionne)}
               className={`w-full py-3.5 px-4 rounded-xl text-white font-bold text-base flex items-center justify-center gap-2 shadow-lg transition-all ${
-                resteAPayer > 0 && !clientIdSelectionne
+                essaiExpire || (resteAPayer > 0 && !clientIdSelectionne)
                   ? 'bg-gray-400 cursor-not-allowed'
                   : 'bg-emerald-600 hover:bg-emerald-700 active:scale-98'
               }`}
             >
               <Check className="w-5 h-5" />
-              <span>Valider la vente ({totalPanier.toLocaleString('fr-FR')} FCFA)</span>
+              <span>{essaiExpire ? 'Lecture seule — Renouvelez' : `Valider la vente (${totalPanier.toLocaleString('fr-FR')} FCFA)`}</span>
             </button>
           </div>
         </div>

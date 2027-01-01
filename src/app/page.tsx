@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { BoutiqueProvider } from '@/context/BoutiqueContext';
 import { Header } from '@/components/Header';
+import { EssaiBanner } from '@/components/EssaiBanner';
 import { Navigation, Onglet } from '@/components/Navigation';
 import { VentesScreen } from '@/components/screens/VentesScreen';
 import { DettesScreen } from '@/components/screens/DettesScreen';
@@ -68,6 +69,7 @@ export default function Home() {
     <BoutiqueProvider>
       <div className="min-h-screen bg-gray-100 flex flex-col justify-between">
         <Header onLogout={handleLogout} />
+        <EssaiBanner />
         <main className="flex-1 w-full max-w-md mx-auto">
           {ongletActif === 'vente' && <VentesScreen />}
           {ongletActif === 'dettes' && <DettesScreen />}

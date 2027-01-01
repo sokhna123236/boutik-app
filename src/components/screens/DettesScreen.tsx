@@ -46,6 +46,7 @@ export function DettesScreen() {
     supprimerClient,
     estModePatron,
     deverrouillerPatron,
+    essaiExpire,
   } = useBoutique();
 
   const maintenantMs = React.useSyncExternalStore(
@@ -276,8 +277,9 @@ export function DettesScreen() {
           </div>
           <button
             onClick={() => setModalNouveauClient(true)}
-            className="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white p-2.5 rounded-xl shadow-xs flex items-center justify-center"
-            title="Nouveau client"
+            disabled={essaiExpire}
+            className="bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 disabled:cursor-not-allowed active:scale-95 text-white p-2.5 rounded-xl shadow-xs flex items-center justify-center"
+            title={essaiExpire ? 'Mode lecture seule' : 'Nouveau client'}
           >
             <UserPlus className="w-5 h-5" />
           </button>
@@ -416,10 +418,11 @@ export function DettesScreen() {
                   {aUneDette && (
                     <button
                       onClick={() => ouvrirRemboursement(client.id, client.solde_dette)}
-                      className="flex-1 bg-gray-900 hover:bg-gray-800 active:scale-95 text-white py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-all"
+                      disabled={essaiExpire}
+                      className="flex-1 bg-gray-900 hover:bg-gray-800 disabled:bg-gray-300 disabled:cursor-not-allowed active:scale-95 text-white py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-all"
                     >
                       <CreditCard className="w-4 h-4" />
-                      <span>Encaisser</span>
+                      <span>{essaiExpire ? 'Lecture seule' : 'Encaisser'}</span>
                     </button>
                   )}
                 </div>
@@ -513,7 +516,8 @@ export function DettesScreen() {
               <button
                 type="button"
                 onClick={() => handleSupprimerClient(clientHistorique)}
-                className="py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold flex items-center gap-1"
+                disabled={essaiExpire}
+                className="py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 disabled:opacity-40 disabled:cursor-not-allowed text-rose-600 text-xs font-bold flex items-center gap-1"
               >
                 {!estModePatron ? <Lock className="w-3.5 h-3.5" /> : <Trash2 className="w-3.5 h-3.5" />}
                 <span>Supprimer</span>

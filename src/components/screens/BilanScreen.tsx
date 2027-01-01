@@ -52,6 +52,7 @@ export function BilanScreen() {
     supprimerDepense,
     estModePatron,
     deverrouillerPatron,
+    essaiExpire,
   } = useBoutique();
 
   const [periode, setPeriode] = useState<Periode>('jour');
@@ -285,8 +286,9 @@ export function BilanScreen() {
           </h3>
           <button
             type="button"
+            disabled={essaiExpire}
             onClick={() => setModalDepense(true)}
-            className="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold flex items-center gap-1"
+            className="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 disabled:opacity-40 disabled:cursor-not-allowed text-rose-700 border border-rose-200 rounded-xl text-xs font-bold flex items-center gap-1"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Ajouter</span>
@@ -311,8 +313,9 @@ export function BilanScreen() {
                   <span className="font-bold text-rose-600">-{d.montant.toLocaleString('fr-FR')} F</span>
                   <button
                     type="button"
+                    disabled={essaiExpire}
                     onClick={() => demanderActionProtegee(() => { void supprimerDepense(d.id); })}
-                    className="text-gray-400 hover:text-rose-600 p-1"
+                    className="text-gray-400 hover:text-rose-600 disabled:opacity-30 disabled:cursor-not-allowed p-1"
                     title="Supprimer cette dépense"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -436,8 +439,9 @@ export function BilanScreen() {
                 <div className="mt-2 pt-2 border-t border-gray-100 flex justify-end">
                   <button
                     type="button"
+                    disabled={essaiExpire}
                     onClick={() => handleAnnulerVente(v.id, v.total)}
-                    className="text-[11px] text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg font-semibold flex items-center gap-1"
+                    className="text-[11px] text-rose-600 hover:bg-rose-50 disabled:opacity-40 disabled:cursor-not-allowed px-2 py-1 rounded-lg font-semibold flex items-center gap-1"
                   >
                     {!estModePatron ? <Lock className="w-3 h-3" /> : <RotateCcw className="w-3 h-3" />}
                     <span>Annuler la vente</span>
