@@ -74,18 +74,26 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
 
         if (data.user) {
           // Créer le profil boutique
-          await supabase.from('boutiques').insert({
+          const { error: boutiqueError } = await supabase.from('boutiques').insert({
             id: data.user.id,
-            nom_boutique: nomBoutique,
-            telephone: telephone,
+            nom_boutique: nomBoutique.trim(),
+            telephone: telephone.trim(),
           });
 
-          setSuccess('Compte créé ! Vérifiez votre email pour confirmer votre inscription.');
-          setMode('login');
+          if (boutiqueError) {
+            console.error('Erreur création profil boutique:', boutiqueError);
+          }
+
+          if (data.session) {
+            onLoginSuccess();
+          } else {
+            setSuccess('Compte créé ! Vérifiez votre email pour confirmer votre inscription.');
+            setMode('login');
+          }
         }
       }
-    } catch (err: any) {
-      const msg = err?.message || 'Une erreur est survenue.';
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Une erreur est survenue.';
       if (msg.includes('Invalid login credentials')) {
         setError('Email ou mot de passe incorrect.');
       } else if (msg.includes('User already registered')) {
@@ -279,7 +287,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
       {/* Tarif rappel */}
       <div className="mt-6 text-center">
         <p className="text-xs text-gray-500">
-          14 jours d'essai gratuit • Ensuite <strong className="text-emerald-700">3 000 FCFA/mois</strong>
+          14 jours d&apos;essai gratuit • Ensuite <strong className="text-emerald-700">3 000 FCFA/mois</strong>
         </p>
         <p className="text-[11px] text-gray-400 mt-1">Paiement Wave : 77 713 21 44</p>
       </div>

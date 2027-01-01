@@ -15,13 +15,11 @@ import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
 export default function Home() {
   const [ongletActif, setOngletActif] = useState<Onglet>('vente');
   const [estConnecte, setEstConnecte] = useState(false);
-  const [chargement, setChargement] = useState(true);
+  const [chargement, setChargement] = useState(isSupabaseConfigured && !!supabase);
 
   useEffect(() => {
-    // Si Supabase n'est pas configuré, on passe en mode démo directement
+    // Si Supabase n'est pas configuré, on affiche la page de connexion / mode démo
     if (!isSupabaseConfigured || !supabase) {
-      setEstConnecte(false);
-      setChargement(false);
       return;
     }
 

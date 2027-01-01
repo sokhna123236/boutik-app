@@ -5,16 +5,17 @@ import { useBoutique } from '@/context/BoutiqueContext';
 import { Store, Wifi, WifiOff, Sparkles, LogOut } from 'lucide-react';
 import { AbonnementModal } from '@/components/AbonnementModal';
 
+const emptySubscribe = () => () => {};
+
 export function Header({ onLogout }: { onLogout?: () => void }) {
-  const { boutique, isOnline, isSupabaseConnected } = useBoutique();
-  const [dateAffichee, setDateAffichee] = React.useState('');
+  const { boutique, isOnline } = useBoutique();
   const [modalAbonnement, setModalAbonnement] = React.useState(false);
 
-  React.useEffect(() => {
-    setDateAffichee(
-      new Date().toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })
-    );
-  }, []);
+  const dateAffichee = React.useSyncExternalStore(
+    emptySubscribe,
+    () => new Date().toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }),
+    () => "Aujourd'hui"
+  );
 
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-gray-200 px-4 py-3 shadow-xs">

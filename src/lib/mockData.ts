@@ -9,16 +9,16 @@ export const BOUTIQUE_DEMO: Boutique = {
 };
 
 export const PRODUITS_INITIAUX: Produit[] = [
-  { id: 'p1', nom: 'Café Touba (Sachet)', prix_achat: 100, prix_vente: 150, quantite_stock: 45, seuil_alerte: 10 },
-  { id: 'p2', nom: 'Pain Baguette', prix_achat: 150, prix_vente: 200, quantite_stock: 12, seuil_alerte: 15 },
-  { id: 'p3', nom: 'Lait Bonnet Rouge', prix_achat: 350, prix_vente: 450, quantite_stock: 4, seuil_alerte: 5 },
-  { id: 'p4', nom: 'Sucre en morceaux (Kg)', prix_achat: 700, prix_vente: 850, quantite_stock: 22, seuil_alerte: 5 },
-  { id: 'p5', nom: 'Savon Diabel', prix_achat: 200, prix_vente: 250, quantite_stock: 30, seuil_alerte: 8 },
-  { id: 'p6', nom: 'Eau Kirène (1.5L)', prix_achat: 350, prix_vente: 450, quantite_stock: 18, seuil_alerte: 6 },
-  { id: 'p7', nom: 'Spaghetti Madar (500g)', prix_achat: 350, prix_vente: 450, quantite_stock: 2, seuil_alerte: 5 },
-  { id: 'p8', nom: 'Huile Dinor (1L)', prix_achat: 1100, prix_vente: 1300, quantite_stock: 14, seuil_alerte: 4 },
-  { id: 'p9', nom: 'Sardine Titus', prix_achat: 450, prix_vente: 550, quantite_stock: 8, seuil_alerte: 5 },
-  { id: 'p10', nom: 'Mayonnaise Calvé', prix_achat: 600, prix_vente: 750, quantite_stock: 11, seuil_alerte: 3 },
+  { id: 'p1', nom: 'Café Touba (Sachet)', categorie: 'Boissons', prix_achat: 100, prix_vente: 150, quantite_stock: 45, seuil_alerte: 10 },
+  { id: 'p2', nom: 'Pain Baguette', categorie: 'Alimentation', prix_achat: 150, prix_vente: 200, quantite_stock: 12, seuil_alerte: 15 },
+  { id: 'p3', nom: 'Lait Bonnet Rouge', categorie: 'Alimentation', prix_achat: 350, prix_vente: 450, quantite_stock: 4, seuil_alerte: 5 },
+  { id: 'p4', nom: 'Sucre en morceaux (Kg)', categorie: 'Alimentation', prix_achat: 700, prix_vente: 850, quantite_stock: 22, seuil_alerte: 5 },
+  { id: 'p5', nom: 'Savon Diabel', categorie: 'Hygiène', prix_achat: 200, prix_vente: 250, quantite_stock: 30, seuil_alerte: 8 },
+  { id: 'p6', nom: 'Eau Kirène (1.5L)', categorie: 'Boissons', prix_achat: 350, prix_vente: 450, quantite_stock: 18, seuil_alerte: 6 },
+  { id: 'p7', nom: 'Spaghetti Madar (500g)', categorie: 'Alimentation', prix_achat: 350, prix_vente: 450, quantite_stock: 2, seuil_alerte: 5 },
+  { id: 'p8', nom: 'Huile Dinor (1L)', categorie: 'Alimentation', prix_achat: 1100, prix_vente: 1300, quantite_stock: 14, seuil_alerte: 4 },
+  { id: 'p9', nom: 'Sardine Titus', categorie: 'Alimentation', prix_achat: 450, prix_vente: 550, quantite_stock: 8, seuil_alerte: 5 },
+  { id: 'p10', nom: 'Mayonnaise Calvé', categorie: 'Alimentation', prix_achat: 600, prix_vente: 750, quantite_stock: 11, seuil_alerte: 3 },
 ];
 
 export const CLIENTS_INITIAUX: Client[] = [
@@ -33,9 +33,9 @@ export const VENTES_INITIALES: Vente[] = [
     id: 'v1',
     client_id: 'c2',
     nom_client: 'Ibrahima Ndiaye',
-    total: 3500,
+    total: 3450,
     montant_paye: 1500,
-    reste_a_payer: 2000,
+    reste_a_payer: 1950,
     mode_paiement: 'dette',
     statut: 'dette_partielle',
     created_at: '2026-11-01T14:30:00.000Z',
