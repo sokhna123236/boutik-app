@@ -6,6 +6,7 @@ export interface Boutique {
   telephone_proprietaire?: string;
   devise: string;
   code_pin?: string;
+  abonnement_actif_jusqu_a?: string;
   created_at?: string;
 }
 

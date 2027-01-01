@@ -12,6 +12,8 @@ function genererId(prefix: string): string {
   return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 }
 
+export const DUREE_ESSAI_JOURS = 30;
+
 export type SyncStatus = 'local' | 'syncing' | 'synced' | 'error';
 
 interface BoutiqueContextType {
@@ -24,6 +26,9 @@ interface BoutiqueContextType {
   isOnline: boolean;
   isSupabaseConnected: boolean;
   syncStatus: SyncStatus;
+  joursEssaiRestants: number;
+  essaiExpire: boolean;
+  abonnementActif: boolean;
   pinActif: boolean;
   estModePatron: boolean;
   deverrouillerPatron: (pin: string) => boolean;
@@ -54,6 +59,8 @@ interface BoutiqueContextType {
 
 const BoutiqueContext = createContext<BoutiqueContextType | undefined>(undefined);
 
+const emptySubscribe = () => () => {};
+
 function subscribeOnline(callback: () => void) {
   window.addEventListener('online', callback);
   window.addEventListener('offline', callback);
@@ -81,6 +88,33 @@ export function BoutiqueProvider({ children }: { children: React.ReactNode }) {
     () => navigator.onLine,
     () => true
   );
+
+  // Date du jour (minuit) stable toute la journée pour calculer le décompte d'essai
+  const aujourdHuiMs = useSyncExternalStore(
+    emptySubscribe,
+    () => {
+      const m = new Date();
+      return new Date(m.getFullYear(), m.getMonth(), m.getDate()).getTime();
+    },
+    () => 0
+  );
+
+  const abonnementActif = Boolean(
+    aujourdHuiMs > 0 &&
+    boutique.abonnement_actif_jusqu_a &&
+    new Date(boutique.abonnement_actif_jusqu_a).getTime() >= aujourdHuiMs
+  );
+
+  const joursEssaiRestants = (() => {
+    if (aujourdHuiMs === 0 || !boutique.created_at) return DUREE_ESSAI_JOURS;
+    const debut = new Date(boutique.created_at);
+    if (Number.isNaN(debut.getTime())) return DUREE_ESSAI_JOURS;
+    const debutMinuit = new Date(debut.getFullYear(), debut.getMonth(), debut.getDate()).getTime();
+    const joursEcoules = Math.max(0, Math.floor((aujourdHuiMs - debutMinuit) / (1000 * 60 * 60 * 24)));
+    return Math.max(0, DUREE_ESSAI_JOURS - joursEcoules);
+  })();
+
+  const essaiExpire = aujourdHuiMs > 0 && !abonnementActif && joursEssaiRestants <= 0;
 
   const pinActif = Boolean(boutique.code_pin && boutique.code_pin.length >= 4);
   const estModePatron = !pinActif || patronDeverrouille;
@@ -147,7 +181,21 @@ export function BoutiqueProvider({ children }: { children: React.ReactNode }) {
         const storedPaiements = localStorage.getItem('boutik_paiements');
         const storedDepenses = localStorage.getItem('boutik_depenses');
 
-        if (storedBoutique) setBoutique(JSON.parse(storedBoutique));
+        if (storedBoutique) {
+          const parsed = JSON.parse(storedBoutique) as Boutique;
+          if (!parsed.created_at) {
+            const storedStart = localStorage.getItem('boutik_essai_debut');
+            const debutIso = storedStart || new Date().toISOString();
+            localStorage.setItem('boutik_essai_debut', debutIso);
+            parsed.created_at = debutIso;
+          }
+          setBoutique(parsed);
+        } else {
+          const storedStart = localStorage.getItem('boutik_essai_debut');
+          const debutIso = storedStart || new Date().toISOString();
+          localStorage.setItem('boutik_essai_debut', debutIso);
+          setBoutique({ ...BOUTIQUE_DEMO, created_at: debutIso });
+        }
         setProduits(storedProduits ? JSON.parse(storedProduits) : PRODUITS_INITIAUX);
         setClients(storedClients ? JSON.parse(storedClients) : CLIENTS_INITIAUX);
         setVentes(storedVentes ? JSON.parse(storedVentes) : VENTES_INITIALES);
@@ -524,6 +572,9 @@ export function BoutiqueProvider({ children }: { children: React.ReactNode }) {
         isOnline,
         isSupabaseConnected: isSupabaseConfigured && Boolean(supabaseUserId),
         syncStatus,
+        joursEssaiRestants,
+        essaiExpire,
+        abonnementActif,
         pinActif,
         estModePatron,
         deverrouillerPatron,

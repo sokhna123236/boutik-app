@@ -13,6 +13,7 @@ create table if not exists public.boutiques (
   telephone_proprietaire text,
   devise text not null default 'FCFA',
   code_pin text,
+  abonnement_actif_jusqu_a timestamptz,
   created_at timestamptz not null default now()
 );
 
@@ -21,6 +22,7 @@ alter table public.boutiques add column if not exists telephone text not null de
 alter table public.boutiques add column if not exists telephone_proprietaire text;
 alter table public.boutiques add column if not exists devise text not null default 'FCFA';
 alter table public.boutiques add column if not exists code_pin text;
+alter table public.boutiques add column if not exists abonnement_actif_jusqu_a timestamptz;
 alter table public.boutiques add column if not exists created_at timestamptz not null default now();
 
 alter table public.boutiques enable row level security;

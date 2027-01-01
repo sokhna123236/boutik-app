@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useBoutique } from '@/context/BoutiqueContext';
+import { useBoutique, DUREE_ESSAI_JOURS } from '@/context/BoutiqueContext';
 import { PinModal } from '@/components/PinModal';
 import { Store, Phone, Cloud, RotateCcw, Check, Sparkles, Lock, Unlock, RefreshCw } from 'lucide-react';
 
@@ -14,6 +14,9 @@ export function ReglagesScreen() {
     isSupabaseConnected,
     syncStatus,
     synchroniserMaintenant,
+    joursEssaiRestants,
+    essaiExpire,
+    abonnementActif,
     pinActif,
     estModePatron,
     deverrouillerPatron,
@@ -343,10 +346,22 @@ export function ReglagesScreen() {
             <Sparkles className="w-5 h-5 text-emerald-300" />
             <h2 className="font-bold text-white text-base">Abonnement BoutikApp</h2>
           </div>
-          <span className="text-[10px] font-bold bg-white/20 px-2.5 py-0.5 rounded-full">
-            Essai : 14 jours restants
+          <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${essaiExpire ? 'bg-rose-500 text-white' : 'bg-white/20'}`}>
+            {abonnementActif
+              ? 'Abonnement actif'
+              : essaiExpire
+              ? 'Essai expiré'
+              : `Essai : ${joursEssaiRestants} jour${joursEssaiRestants > 1 ? 's' : ''} restant${joursEssaiRestants > 1 ? 's' : ''}`}
           </span>
         </div>
+        {!abonnementActif && (
+          <div className="mt-2.5 w-full h-1.5 bg-white/20 rounded-full overflow-hidden">
+            <div
+              className={`h-full rounded-full transition-all ${essaiExpire ? 'bg-rose-400' : joursEssaiRestants <= 5 ? 'bg-amber-300' : 'bg-emerald-300'}`}
+              style={{ width: `${Math.min(100, Math.max(0, (joursEssaiRestants / DUREE_ESSAI_JOURS) * 100))}%` }}
+            />
+          </div>
+        )}
         <p className="text-xs text-emerald-100 mt-2 leading-relaxed">
           Tarif : <strong>3 000 FCFA / mois</strong>. Pour renouveler votre accès, envoyez votre paiement par Wave au :
         </p>

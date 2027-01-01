@@ -8,7 +8,7 @@ import { AbonnementModal } from '@/components/AbonnementModal';
 const emptySubscribe = () => () => {};
 
 export function Header({ onLogout }: { onLogout?: () => void }) {
-  const { boutique, isOnline } = useBoutique();
+  const { boutique, isOnline, joursEssaiRestants, essaiExpire, abonnementActif } = useBoutique();
   const [modalAbonnement, setModalAbonnement] = React.useState(false);
 
   const dateAffichee = React.useSyncExternalStore(
@@ -35,14 +35,28 @@ export function Header({ onLogout }: { onLogout?: () => void }) {
         </div>
 
         <div className="flex items-center gap-1.5">
-          {/* Badge Abonnement / Essai */}
+          {/* Badge Abonnement / Essai (décompte réel sur 30 jours) */}
           <button
             onClick={() => setModalAbonnement(true)}
-            className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition-colors shadow-2xs"
+            className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full transition-colors shadow-2xs ${
+              abonnementActif
+                ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                : essaiExpire
+                ? 'bg-rose-100 text-rose-800 hover:bg-rose-200 animate-pulse'
+                : joursEssaiRestants <= 5
+                ? 'bg-amber-100 text-amber-800 hover:bg-amber-200'
+                : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+            }`}
             title="Gérer l'abonnement Wave"
           >
-            <Sparkles className="w-3 h-3 text-emerald-600" />
-            <span>Essai : 14j</span>
+            <Sparkles className="w-3 h-3" />
+            <span>
+              {abonnementActif
+                ? 'Pro'
+                : essaiExpire
+                ? 'Essai expiré'
+                : `Essai : ${joursEssaiRestants}j`}
+            </span>
           </button>
 
           {/* Badge Connexion Réseau */}

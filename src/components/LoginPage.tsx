@@ -287,7 +287,7 @@ export function LoginPage({ onLoginSuccess }: LoginPageProps) {
       {/* Tarif rappel */}
       <div className="mt-6 text-center">
         <p className="text-xs text-gray-500">
-          14 jours d&apos;essai gratuit • Ensuite <strong className="text-emerald-700">3 000 FCFA/mois</strong>
+          1 mois d&apos;essai gratuit • Ensuite <strong className="text-emerald-700">3 000 FCFA/mois</strong>
         </p>
         <p className="text-[11px] text-gray-400 mt-1">Paiement Wave : 77 713 21 44</p>
       </div>
